@@ -4,7 +4,7 @@
 * char* 数据数组
 * vector<string> 代码存储
 * map<string,int> 寄存器名称
-* map<string,pair<Functional,bool>> string映射到函数
+* map<string,pair<Functional,bool>> string映射到函数 bool代表是否为unsigned（对calculator）/第二个数据是否为0（对controlor）
 # 管控类 基类 regulator
 * string 存储代码
 * 虚函数 控制台（）= 0；
@@ -15,16 +15,14 @@
 * Functional 函数指针
 * bool 是否为unsigned运算
 * int 已经执行到哪一步 1-5
-* int 数据A存放的寄存器 （neg negu不管）
-* int 数据B存放的寄存器（立即数不管）
-* int 数据A
+* int 数据A （neg negu 记为0）
 * int 数据B
 * int 数据C存放的寄存器（-1表示low，high）
 * ll 数据C（存放结果）
 ### 函数：
 * 构造（）执行到第一步
-* 数据准备（） 从string得到Functional，以及bool，从中得出计算结果储存地址，再（从string得到寄存器的地址，然后导出数据）* 2；
-* 计算（）（根据bool把数据强转后代入Functional的函数，返回值存入ll）
+* 数据准备（） 从string得到Functional，以及bool，从中得出计算结果储存地址，再（从string得到寄存器的地址，然后导出数据/直接to_int()）* 2；
+* 计算（ll，ll）（根据bool把数据强转后代入Functional的函数，返回值存入ll）
 * 数据写回（）根据地址把ll写入寄存器，地址为-1就特判一下
 * is_controlor() false
 * 控制台（）每次只调用这个函数即可 4什么都不要做
@@ -36,8 +34,9 @@
 * int 数据B存放的寄存器（立即数不管）
 * int 数据A
 * int 数据B
+* bool 结果
 ### 函数
-* 构造（）由string得到label，两次
+* 数据准备（）（从string得到寄存器的地址，然后导出数据）* 2，由string得到label
 ## 派生类 load
 执行12345
 * int 数据存放首地址
@@ -73,5 +72,5 @@ deque实现，里面存储应该执行的代码，一个做完5步之后就出�
 * 扫描函数（）
 # 其他函数
 * to_int(string&，int pos) 读出一个立即数 
-* ll 各类计算函数（int/unsigned，int/unsigned）
+* ll 各类计算函数（ll，ll）
 * init函数来初始化map
