@@ -1,14 +1,14 @@
-# mips模拟器架构
-## 全局变量
+# 全局变量
 * int* 32个寄存器的值
 * int low，high寄存器的值
 * char* 数据数组
 * vector<string> 代码存储
-## 管控类 基类 regulator
+# 管控类 基类 regulator
 * 构造（string）
 * 虚函数 控制台（）= 0；
 * is_controlor() = 0;
 ## 派生类calculator：public regulator
+执行1235
 ### 成员
 * string 代码 （可删）
 * Functional 函数指针
@@ -28,6 +28,7 @@
 * is_controlor()
 * 控制台（）每次只调用这个函数即可
 ## 派生类 controlor
+执行1（23）5
 ### 成员
 * string label
 * int 数据A存放的寄存器
@@ -51,19 +52,20 @@
 ## 派生类 nop
 * int 剩余周期
 ## 派生类 syscall
-## 流水线实现 pipelining
-### 实现思路
+
+# 流水线实现 pipelining
+## 实现思路
 deque实现，里面存储应该执行的代码，一个做完5步之后就出队，看为空且最后一个不是条件control，是就入队。
 先解除占用，然后每次从前到后扫描，一旦出现hazard就中断扫描。
 扫描到可用，就调用自身控制台函数。
-### 成员
+## 成员
 * deque<regulator*> 用于存储指令
 * bool* 这一步是否被占用 用于structre hazard
 * bool* 这个寄存器的数据是否被占用 用于data hazard
 * bool 为空且最后一个为条件control则为true 用于control hazard
-### 函数
+## 函数
 * 解除占用（）
 * 扫描函数（）
-## 其他函数
+# 其他函数
 * int char_to_int（char*，char*） 第二个char*指向下一位
 * ll 各类计算函数（int/unsigned，int/unsigned）
