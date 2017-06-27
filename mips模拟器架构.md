@@ -78,13 +78,25 @@
 * bool console（）返回是否调用成功，调用成功则阶段++ （外面看起来是2，5为structure hazard）
 * is_controlor() false
 ## 派生类 mover
+执行125
+### 成员
 * int 寄存器A地址
-* int 寄存器B地址 （imm操作归此）
+* int 寄存器B地址 （imm操作归此，记为-1）
 * int 寄存器B数值
+### 函数
+* 数据准备（） 存在data hazard，return false，否则寄存器的状态记为待修改，准备数据，return true；
+* 数据写回（）根据地址把结果写入寄存器，然后把寄存器的状态改为已修改
+* bool console（）返回是否调用成功，调用成功则阶段++ （外面看起来是2，5为structure hazard）
+* is_controlor() false
 ## 派生类 nop
+什么都不要做
+### 成员
 * int 剩余周期
+### 函数
+* bool console（）返回是否调用成功，调用成功则阶段++ （外面看起来是2，5为structure hazard）
+* is_controlor() false
 ## 派生类 syscall
-
+？？？
 # 流水线实现 pipelining
 ## 实现思路
 deque实现，里面存储应该执行的代码，一个做完5步之后就出队，不被占用 && deque为空且最后一个不是条件control，是就入队（对应第一步）。
