@@ -1,12 +1,16 @@
 # 全局变量
-* int* 32个寄存器的值
+* int* 32个寄存器的值 （一共开34个）
 * int low，high寄存器的值（分别对应32，33）
 * char* 数据数组
 * vector<string> 代码存储
 * map<string,int> 寄存器名称
 * map<string,pair<Functional,bool>> string映射到函数 bool代表是否为unsigned（对calculator）/第二个数据是否为0（对controlor）
 # 管控类 基类 regulator
+### 成员
 * string 存储代码
+* int 已经执行到哪一步 1-5
+### 函数
+* 构造函数（string）储存代码，int初始化为0
 * 虚函数 控制台（）= 0；
 * is_controlor() = 0;
 ## 派生类calculator：public regulator
@@ -14,18 +18,18 @@
 ### 成员
 * Functional 函数指针
 * bool 是否为unsigned运算
-* int 已经执行到哪一步 1-5
+* int 数据A存放的寄存器
+* int 数据B存放的寄存器
 * int 数据A （neg negu 记为0）
 * int 数据B
 * int 数据C存放的寄存器（-1表示low，high）
 * ll 数据C（存放结果）
 ### 函数：
-* 构造（）执行到第一步
 * 数据准备（） 从string得到Functional，以及bool，从中得出计算结果储存地址，再（从string得到寄存器的地址，然后导出数据/直接to_int()）* 2；
 * 计算（ll，ll）（根据bool把数据强转后代入Functional的函数，返回值存入ll）
 * 数据写回（）根据地址把ll写入寄存器，地址为-1就特判一下
-* is_controlor() false
 * 控制台（）每次只调用这个函数即可 4什么都不要做
+* is_controlor() false
 ## 派生类 controlor
 执行1（23）5
 ### 成员
