@@ -1,58 +1,82 @@
 # 全局变量
-* int* 32个寄存器的值 （一共开34个）
+* int* 32个寄存器的值 （一共开35个）
 * int low，high寄存器的值（分别对应32，33）
 * char* 数据数组
-* vector<string> 代码存储
+* vector<string>* 代码存储（动态内存，用完即删）
 * map<string,int> 寄存器名称
-* map<string,pair<Functional,bool>> string映射到函数 bool代表是否为unsigned（对calculator）/第二个数据是否为0（对controlor）
+* map<int,pair<Functional,bool>> int（op）映射到函数 bool代表是否为unsigned（对calculator）/第二个数据是否为0（对controlor）
+* map<string,int> label到序号
+* map<int,int> label序号到实际对应的行数
+# 指令类 ins
+### 成员
+* int op 操作类型+功能
+* int rs 第一个操作数的寄存器地址
+* int rt 第二个操作数的寄存器地址（当不存在的时候默认为0）
+* int rd 结果寄存器地址（-1代表low和high）
+* ll sc 位移量/立即数/label序号
+### 函数
+* 构造（string）
+* 构造（const ins&）
 # 管控类 基类 regulator
 ### 成员
-* string 存储代码
+* ins 指令 
 * int 已经执行到哪一步 1-5
 ### 函数
-* 构造函数（string）储存代码，int初始化为0
-* 虚函数 控制台（）= 0；
+* 构造函数（ins）储存指令，int初始化为0
+* 虚函数 console（）= 0；
 * is_controlor() = 0;
 ## 派生类calculator：public regulator
 执行1235
 ### 成员
 * Functional 函数指针
 * bool 是否为unsigned运算
-* int 数据A存放的寄存器
-* int 数据B存放的寄存器
-* int 数据A （neg negu 记为0）
-* int 数据B
-* int 数据C存放的寄存器（-1表示low，high）
+* int 数据A 
+* int 数据B （当只有一个有用时，这个可以忽略）
 * ll 数据C（存放结果）
 ### 函数：
-* 数据准备（） 从string得到Functional，以及bool，从中得出计算结果储存地址，再（从string得到寄存器的地址，然后导出数据/直接to_int()）* 2；
+* bool 数据准备（）存在data hazard，return false，否则把寄存器的状态记为待修改，准备数据，return true；
 * 计算（ll，ll）（根据bool把数据强转后代入Functional的函数，返回值存入ll）
-* 数据写回（）根据地址把ll写入寄存器，地址为-1就特判一下
-* 控制台（）每次只调用这个函数即可 4什么都不要做
+* 数据写回（）根据地址把ll写入寄存器，地址为-1就特判一下，然后把寄存器的状态改为已修改
+* bool console（）返回是否调用成功，调用成功则阶段++ （外面看起来是2，5为structure hazard）
 * is_controlor() false
 ## 派生类 controlor
-执行1（23）5
+执行1235
 ### 成员
-* string label
-* int 数据A存放的寄存器 
-* int 数据B存放的寄存器（立即数不管）
 * int 数据A
 * int 数据B
 * bool 结果
 ### 函数
-* 数据准备（）（从string得到寄存器的地址，然后导出数据）* 2，由string得到label
+* 数据准备（）存在data hazard，return false，否则准备数据，然后根据op修正，return true；
+* 计算（int，int）若是无条件转移，那么一定是true（修正为0）
+* bool console（）返回是否调用成功，调用成功则阶段++ （外面看起来是2，5为structure hazard）
+* is_controlor() true
 ## 派生类 load
 执行12345
 * int 数据存放首地址
-* int 偏移量
+* int 长度
 * int 计算结果暂存
 * int 寄存器地址
+### 函数
+* 构造（ins）计算长度
+* 数据准备（）存在data hazard，return false，否则寄存器的状态记为待修改，准备数据，return true；
+* 计算（int，int）修改数据存放的首地址/  计算结果暂存（长度为0）
+* 读内存 （长度不为0）存在structure hazard，return false，把该长度内存的值读进来暂存
+* 数据写回（）根据地址把结果写入寄存器，然后把寄存器的状态改为已修改
+* bool console（）返回是否调用成功，调用成功则阶段++ （外面看起来是2，5为structure hazard）
+* is_controlor() false
 ## 派生类 store
-执行12345
+执行1234 ？？ throw
 * int 数据存放首地址
-* int 偏移量
+* int 长度
 * int 计算结果暂存
 * int 寄存器地址
+### 函数
+* 构造（ins）计算长度
+* 数据准备（）存在data hazard，return false，否则寄存器的状态记为待修改，准备数据，return true；
+* 计算（int，int）修改数据在内存中存放的首地址
+* 写内存 存在structure hazard，return false，否则按长度写进去
+* bool console（）返回是否调用成功，调用成功则阶段++ （外面看起来是2，5为structure hazard）
+* is_controlor() false
 ## 派生类 mover
 * int 寄存器A地址
 * int 寄存器B地址 （imm操作归此）
@@ -63,14 +87,14 @@
 
 # 流水线实现 pipelining
 ## 实现思路
-deque实现，里面存储应该执行的代码，一个做完5步之后就出队，看为空且最后一个不是条件control，是就入队（对应第一步）。
+deque实现，里面存储应该执行的代码，一个做完5步之后就出队，不被占用 && deque为空且最后一个不是条件control，是就入队（对应第一步）。
 先解除占用，然后每次从前到后扫描，一旦出现hazard就中断扫描。
 扫描到可用，就调用自身控制台函数。
 ## 成员
 * deque<regulator*> 用于存储指令
-* bool* 这一步是否被占用 用于structre hazard
+* bool 内存是否被占用 用于structre hazard
 * bool* 这个寄存器的数据是否被占用 用于data hazard
-* bool 为空且最后一个为条件control则为true 用于control hazard
+* bool 不为空且最后一个为条件control则为true 用于control hazard
 ## 函数
 * 解除占用（）
 * 扫描函数（）
@@ -78,3 +102,4 @@ deque实现，里面存储应该执行的代码，一个做完5步之后就出�
 * to_int(string&，int pos) 读出一个立即数 
 * ll 各类计算函数（ll，ll）
 * init函数来初始化map
+* 寄存器状态修改（int，bool）
