@@ -17,7 +17,7 @@
 * ll sc 位移量/立即数/label序号
 ### 函数
 * 构造（string）
-* 构造（const ins&）
+* 构造（const ins&）//隐式调用，不写
 # 管控类 基类 regulator
 ### 成员
 * ins 指令 
