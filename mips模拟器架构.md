@@ -4,9 +4,10 @@
 * char* 数据数组
 * vector<string>* 代码存储（动态内存，用完即删）
 * map<string,int> 寄存器名称
-* map<int,pair<Functional,bool>> int（op）映射到函数 bool代表是否为unsigned（对calculator）/第二个数据是否为0（对controlor）
+* map<int,pair<Function,bool>> int（op）映射到函数 bool代表是否为unsigned（对calculator）/第二个数据是否为0（对controlor）
 * map<string,int> label到序号
 * map<int,int> label序号到实际对应的行数
+* map<int,Function> v0的值到对应函数的映射
 # 指令类 ins
 ### 成员
 * int op 操作类型+功能
@@ -30,13 +31,13 @@
 执行1235
 ### 成员
 * Functional 函数指针
-* bool 是否为unsigned运算
+* bool 是否为unsigned运算 //不需要
 * int 数据A 
 * int 数据B （当只有一个有用时，这个可以忽略）
 * ll 数据C（存放结果）
 ### 函数：
 * bool 数据准备（）存在data hazard，return false，否则把寄存器的状态记为待修改，准备数据，return true；
-* 计算（ll，ll）（根据bool把数据强转后代入Functional的函数，返回值存入ll）
+* 计算（ll，ll）（根据bool把数据强转后代入Functional的函数，返回值存入ll） //不需要强转，计算方式都一样的，最后二进制也一样，只是解释方式不一样而已
 * 数据写回（）根据地址把ll写入寄存器，地址为-1就特判一下，然后把寄存器的状态改为已修改
 * bool console（）返回是否调用成功，调用成功则阶段++ （调用后看起来是2，5为structure hazard）
 * is_controlor() false
@@ -97,7 +98,10 @@
 * bool console（）返回是否调用成功，调用成功则阶段++ （调用后看起来是2，5为structure hazard）
 * is_controlor() false
 ## 派生类 syscall
-？？？
+### 成员
+* string 用于暂存string
+### 函数
+
 # 流水线实现 pipelining
 ## 实现思路
 deque实现，里面存储应该执行的代码，一个做完5步之后就出队，不被占用 && deque为空或最后一个不是条件control，是就入队（对应第一步）。
@@ -112,6 +116,7 @@ deque实现，里面存储应该执行的代码，一个做完5步之后就出�
 * 扫描函数（）先把内存置为不被占用，然后开始扫描，对每一个调用console（）如果调用前处于4，那么内存修改为被占用，一旦console返回值为false就终止扫描，如果调用后为6，那么出队，如果is_controler或队列为空，就把bool改为true，然后根据三个的情况看能否入队，能就入队不能就终止。
 # 其他函数
 * to_int(string&，int pos) 读出一个立即数 
-* ll 各类计算函数（ll，ll）
+* ll 各类计算函数（ll，ll）发现有无符号不影响计算（都是相加）
+* 各类控制台函数
 * init函数来初始化map
 * 寄存器状态修改（int，bool）
