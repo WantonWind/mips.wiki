@@ -90,6 +90,7 @@
 ## 派生类 mover
 执行125
 ### 成员
+（基类寄存器B的地址为-1代表为立即数）
 * int 寄存器B数值
 ### 函数
 * 数据准备（） 存在data hazard，return false，否则寄存器的状态记为待修改，准备数据，return true；
