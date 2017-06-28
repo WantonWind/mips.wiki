@@ -117,9 +117,9 @@ deque实现，里面存储应该执行的代码，一个做完5步之后就出�
 扫描到可用，就调用自身控制台函数。
 ## 成员
 * deque<regulator*> 用于存储指令
-* bool 内存是否被占用 用于structre hazard
-* bool* 这个寄存器的数据是否待修改 用于data hazard
-* bool 不为空且最后一个为条件control则为false 用于control hazard
+* bool mem_occupied 内存是否被占用 用于structre hazard
+* bool* reg_occupied 这个寄存器的数据是否待修改 用于data hazard
+* bool control_hazard 不为空且最后一个为条件control则为false 用于control hazard
 ## 函数
 * 扫描函数（）先把内存置为不被占用，然后开始扫描，对每一个调用console（）如果调用前处于4，那么内存修改为被占用，一旦console返回值为false就终止扫描，如果调用后为6，那么出队，如果is_controler或队列为空，就把bool改为true，然后根据三个的情况看能否入队，能就入队不能就终止。
 # 其他函数
