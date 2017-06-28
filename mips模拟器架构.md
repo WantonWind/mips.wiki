@@ -4,7 +4,7 @@
 * char* 数据数组
 * vector<string>* 代码存储（动态内存，用完即删）
 * map<string,int> 寄存器名称
-* map<int,Function> int（op）映射到函数
+* map<int,Function> int（op）映射到函数 可以考虑改成vector<int,Function>
 * map<string,int> label到序号
 * map<int,int> label序号到实际对应的行数
 * map<int,Function> v0的值到对应函数的映射
