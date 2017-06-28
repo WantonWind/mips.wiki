@@ -30,7 +30,7 @@
 ## 派生类calculator：public regulator
 执行1235
 ### 成员
-* Functional 函数指针
+* Function 函数指针
 * bool 是否为unsigned运算 //不需要
 * int 数据A 
 * int 数据B （当只有一个有用时，这个可以忽略）
@@ -52,6 +52,7 @@
 ## 派生类 controlor
 执行1235
 ### 成员
+* function 函数指针
 * int 数据A
 * int 数据B
 * bool 结果 = first
