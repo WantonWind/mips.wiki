@@ -3,9 +3,9 @@
 * int low，high寄存器的值（分别对应32，33）
 * char* 数据数组
 * vector<string>* 代码存储（动态内存，用完即删）
-* map<string,int> 寄存器名称
+* map<string,int> rn_to_rp 寄存器名称
 * vector<int,Function> op_to_func  int（op）映射到函数
-* map<string,int> rn_to_rp  label到序号
+* map<string,int> label到序号
 * map<int,int> la_to_r  label序号到实际对应的行数
 * map<int,Function> v0_to_func  v0的值到对应函数的映射
 * int nxt 下一条指令存放的位置
