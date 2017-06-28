@@ -26,7 +26,7 @@
 ### 函数
 * 构造函数（ins）储存指令，int初始化为0
 * stage（） return int
-* 虚函数 console（）= 0；
+* 虚函数 console（）= 0；//调用完之后才变成当前阶段
 * is_controlor() = 0;
 ## 派生类calculator：public regulator
 执行1235
