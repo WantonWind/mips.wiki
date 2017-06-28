@@ -34,7 +34,7 @@
 * bool 是否为unsigned运算 //不需要
 * int 数据A 
 * int 数据B （当只有一个有用时，这个可以忽略）
-* ll 数据C（存放结果）
+* pair<int,int> 数据C（存放结果）
 ### 函数：
 * bool 数据准备（）存在data hazard，return false，否则把寄存器的状态记为待修改，准备数据，return true；
 * 计算（ll，ll）（根据bool把数据强转后代入Functional的函数，返回值存入ll） //不需要强转，计算方式都一样的，最后二进制也一样，只是解释方式不一样而已
