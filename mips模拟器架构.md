@@ -4,7 +4,7 @@
 * char* 数据数组
 * vector<string>* 代码存储（动态内存，用完即删）
 * map<string,int> 寄存器名称
-* map<int,pair<Function,bool>> int（op）映射到函数 bool代表是否为unsigned（对calculator）/第二个数据是否为0（对controlor）
+* map<int,Function> int（op）映射到函数
 * map<string,int> label到序号
 * map<int,int> label序号到实际对应的行数
 * map<int,Function> v0的值到对应函数的映射
@@ -34,7 +34,7 @@
 * bool 是否为unsigned运算 //不需要
 * int 数据A 
 * int 数据B （当只有一个有用时，这个可以忽略）
-* pair<int,int> 数据C（存放结果）
+* pair<int,int> 数据C（存放结果）如果只有一个有用那么取first
 ### 函数：
 * bool 数据准备（）存在data hazard，return false，否则把寄存器的状态记为待修改，准备数据，return true；
 * 计算（ll，ll）（根据bool把数据强转后代入Functional的函数，返回值存入ll） //不需要强转，计算方式都一样的，最后二进制也一样，只是解释方式不一样而已
@@ -54,10 +54,10 @@
 ### 成员
 * int 数据A
 * int 数据B
-* bool 结果
+* bool 结果 = first
 ### 函数
 * 数据准备（）存在data hazard，return false，否则准备数据，然后根据op修正，return true；
-* 计算（int，int）若是无条件转移，那么一定是true（修正为0）
+* 计算（ll，ll）若是无条件转移，那么一定是true（修正为0）
 * bool console（）返回是否调用成功，调用成功则阶段++ （调用后看起来是2，5为structure hazard）
 * is_controlor() true
 ## 派生类 load
