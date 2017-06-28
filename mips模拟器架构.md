@@ -8,6 +8,7 @@
 * map<string,int> label到序号
 * map<int,int> label序号到实际对应的行数
 * map<int,Function> v0的值到对应函数的映射
+* int nxt 下一条指令存放的位置
 # 指令类 ins
 ### 成员
 * int op 操作类型+功能
