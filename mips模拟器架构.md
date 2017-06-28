@@ -34,7 +34,7 @@
 * Function 函数指针
 * bool 是否为unsigned运算 //不需要
 * int 数据A 
-* int 数据B （当只有一个有用时，这个可以忽略）
+* int 数据B （可以是立即数）
 * pair<int,int> 数据C（存放结果）如果只有一个有用那么取first
 ### 函数：
 * bool 数据准备（）存在data hazard，return false，否则把寄存器的状态记为待修改，准备数据，return true；
