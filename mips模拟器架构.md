@@ -23,6 +23,7 @@
 * int 已经执行到哪一步 1-5
 ### 函数
 * 构造函数（ins）储存指令，int初始化为0
+* stage（） return int
 * 虚函数 console（）= 0；
 * is_controlor() = 0;
 ## 派生类calculator：public regulator
@@ -37,7 +38,7 @@
 * bool 数据准备（）存在data hazard，return false，否则把寄存器的状态记为待修改，准备数据，return true；
 * 计算（ll，ll）（根据bool把数据强转后代入Functional的函数，返回值存入ll）
 * 数据写回（）根据地址把ll写入寄存器，地址为-1就特判一下，然后把寄存器的状态改为已修改
-* bool console（）返回是否调用成功，调用成功则阶段++ （外面看起来是2，5为structure hazard）
+* bool console（）返回是否调用成功，调用成功则阶段++ （调用后看起来是2，5为structure hazard）
 * is_controlor() false
 ## 派生类 controlor
 执行1235
@@ -48,7 +49,7 @@
 ### 函数
 * 数据准备（）存在data hazard，return false，否则准备数据，然后根据op修正，return true；
 * 计算（int，int）若是无条件转移，那么一定是true（修正为0）
-* bool console（）返回是否调用成功，调用成功则阶段++ （外面看起来是2，5为structure hazard）
+* bool console（）返回是否调用成功，调用成功则阶段++ （调用后看起来是2，5为structure hazard）
 * is_controlor() true
 ## 派生类 load
 执行12345
@@ -62,7 +63,7 @@
 * 计算（int，int）修改数据存放的首地址/  计算结果暂存（长度为0）
 * 读内存 （长度不为0）存在structure hazard，return false，把该长度内存的值读进来暂存
 * 数据写回（）根据地址把结果写入寄存器，然后把寄存器的状态改为已修改
-* bool console（）返回是否调用成功，调用成功则阶段++ （外面看起来是2，5为structure hazard）
+* bool console（）返回是否调用成功，调用成功则阶段++ （调用后看起来是2，5为structure hazard）
 * is_controlor() false
 ## 派生类 store
 执行1234 ？？ throw
@@ -75,7 +76,7 @@
 * 数据准备（）存在data hazard，return false，否则寄存器的状态记为待修改，准备数据，return true；
 * 计算（int，int）修改数据在内存中存放的首地址
 * 写内存 存在structure hazard，return false，否则按长度写进去
-* bool console（）返回是否调用成功，调用成功则阶段++ （外面看起来是2，5为structure hazard）
+* bool console（）返回是否调用成功，调用成功则阶段++ （调用后看起来是2，5为structure hazard）
 * is_controlor() false
 ## 派生类 mover
 执行125
@@ -86,30 +87,29 @@
 ### 函数
 * 数据准备（） 存在data hazard，return false，否则寄存器的状态记为待修改，准备数据，return true；
 * 数据写回（）根据地址把结果写入寄存器，然后把寄存器的状态改为已修改
-* bool console（）返回是否调用成功，调用成功则阶段++ （外面看起来是2，5为structure hazard）
+* bool console（）返回是否调用成功，调用成功则阶段++ （调用后看起来是2，5为structure hazard）
 * is_controlor() false
 ## 派生类 nop
 什么都不要做
 ### 成员
 * int 剩余周期
 ### 函数
-* bool console（）返回是否调用成功，调用成功则阶段++ （外面看起来是2，5为structure hazard）
+* bool console（）返回是否调用成功，调用成功则阶段++ （调用后看起来是2，5为structure hazard）
 * is_controlor() false
 ## 派生类 syscall
 ？？？
 # 流水线实现 pipelining
 ## 实现思路
-deque实现，里面存储应该执行的代码，一个做完5步之后就出队，不被占用 && deque为空且最后一个不是条件control，是就入队（对应第一步）。
+deque实现，里面存储应该执行的代码，一个做完5步之后就出队，不被占用 && deque为空或最后一个不是条件control，是就入队（对应第一步）。
 先解除占用，然后每次从前到后扫描，一旦出现hazard就中断扫描。
 扫描到可用，就调用自身控制台函数。
 ## 成员
 * deque<regulator*> 用于存储指令
 * bool 内存是否被占用 用于structre hazard
-* bool* 这个寄存器的数据是否被占用 用于data hazard
-* bool 不为空且最后一个为条件control则为true 用于control hazard
+* bool* 这个寄存器的数据是否待修改 用于data hazard
+* bool 不为空且最后一个为条件control则为false 用于control hazard
 ## 函数
-* 解除占用（）
-* 扫描函数（）
+* 扫描函数（）先把内存置为不被占用，然后开始扫描，对每一个调用console（）如果调用前处于4，那么内存修改为被占用，一旦console返回值为false就终止扫描，如果调用后为6，那么出队，如果is_controler或队列为空，就把bool改为true，然后根据三个的情况看能否入队，能就入队不能就终止。
 # 其他函数
 * to_int(string&，int pos) 读出一个立即数 
 * ll 各类计算函数（ll，ll）
