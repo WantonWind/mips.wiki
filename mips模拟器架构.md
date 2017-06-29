@@ -12,10 +12,11 @@
 # 指令类 ins
 ### 成员
 * int op 操作类型+功能
-* int rs 第一个操作数的寄存器地址
-* int rt 第二个操作数的寄存器地址（当不存在的时候默认为-1）
+* int rs 第一个操作数的寄存器地址 / 数据存放首地址
+* int rt 第二个操作数的寄存器地址（第二个数不存在或者为立即数的时候默认为-1）/ 不管它
 * int rd 结果寄存器地址（-1代表low和high）
-* ll sc 位移量/立即数/label序号
+* int sc 位移量/立即数
+* int lp label序号
 ### 函数
 * 构造（string）
 * 构造（const ins&）//隐式调用，不写
@@ -38,18 +39,10 @@
 * pair<int,int> 数据C（存放结果）如果只有一个有用那么取first
 ### 函数：
 * bool 数据准备（）存在data hazard，return false，否则把寄存器的状态记为待修改，准备数据，return true；
-* 计算（ll，ll）（根据bool把数据强转后代入Functional的函数，返回值存入ll） //不需要强转，计算方式都一样的，最后二进制也一样，只是解释方式不一样而已
+* 计算（ll，ll）（根据op把数据强转后代入Functional的函数，返回值存入ll） 
 * 数据写回（）根据地址把ll写入寄存器，地址为-1就特判一下，然后把寄存器的状态改为已修改
 * int console（）返回是否调用成功，调用成功则阶段++ （调用后看起来是2，5为structure hazard）-1代表第四阶段没有被占用
 * is_controlor() false
-## 派生类 imm
-执行15
-### 成员
-不需要额外的成员
-### 函数
-* 数据写回（） sc写回到寄存器的地址
-* console（）
-* is_control（） false
 ## 派生类 controlor
 执行1235
 ### 成员
@@ -64,10 +57,9 @@
 * is_controlor() true
 ## 派生类 load
 执行12345
-* int 数据存放首地址
-* int 长度
-* int 计算结果暂存
-* int 寄存器地址
+### 成员
+* int （数据存放首地址） / 计算结果存放地址
+* 长度（不需要记，由op即可知）
 ### 函数
 * 构造（ins）计算长度
 * 数据准备（）存在data hazard，return false，否则寄存器的状态记为待修改，准备数据，return true；
