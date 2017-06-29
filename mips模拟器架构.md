@@ -122,7 +122,7 @@ deque实现，里面存储应该执行的代码，一个做完5步之后就出�
 * bool* reg_occupied 这个寄存器的数据是否待修改 用于data hazard
 * bool control_hazard 不为空且最后一个为条件control则为true，用于control hazard
 ## 函数
-* 扫描函数（）先把内存置为不被占用，然后开始扫描，对每一个调用console（）如果调用前处于4，那么内存修改为被占用，一旦console返回值为false就终止扫描，如果调用后为6，那么出队，如果is_controle==0r或队列为空，就把bool改为false，然后根据三个的情况看能否入队，能就入队不能就终止,若入队的是controlor则改control_hazard为true。
+* 扫描函数（）先把内存置为不被占用，然后开始扫描，对每一个调用console（）如果调用前处于4，那么内存修改为被占用（暂时不考虑4没有执行），一旦console返回值为false就终止扫描，如果调用后为6，那么出队，如果is_controle==0r或队列为空，就把bool改为false，然后根据三个的情况看能否入队，能就入队不能就终止,若入队的是controlor则改control_hazard为true。
 # 其他函数
 * to_int(string&，int pos) 读出一个立即数 
 * pair<int,int> 各类计算函数（ll，ll）发现有无符号不影响计算（都是相加）
